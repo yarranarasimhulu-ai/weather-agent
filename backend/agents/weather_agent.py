@@ -21,7 +21,11 @@ class SimpleWeatherAgent:
             openai_api_key=settings.OPENROUTER_API_KEY,
             openai_api_base=settings.OPENAI_API_BASE,
             temperature=0.7,
-            streaming=True
+            streaming=True,
+            default_headers={
+                "HTTP-Referer": "https://github.com/gemini-cli/weather-agent", # Required for OpenRouter
+                "X-Title": "AI Weather Agent" # Required for OpenRouter
+            }
         )
         
         # Define Tools

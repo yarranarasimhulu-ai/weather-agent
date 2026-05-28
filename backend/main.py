@@ -4,12 +4,21 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.routes import weather
 from backend.websocket import chat
 from backend.core.config import settings
+from backend.database.session import engine, Base
+# Import models to ensure they are registered with Base.metadata
+from backend.models import models 
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
     description="Futuristic AI Weather Agent API"
 )
+
+@app.on_event("startup")
+async def startup():
+    # Create tables if they don't exist
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
 
 # Configure CORS
 app.add_middleware(

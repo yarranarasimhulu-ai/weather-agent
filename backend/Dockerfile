@@ -14,11 +14,11 @@ RUN apt-get update && apt-get install -y \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy backend code
-COPY . .
+# Copy backend code into a subdirectory named 'backend'
+COPY . backend/
 
-# Expose port
-EXPOSE 8000
+# Set PYTHONPATH to include the current directory so 'backend' is findable as a package
+ENV PYTHONPATH=/app
 
-# Start command
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Start command using the package path
+CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]

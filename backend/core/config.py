@@ -1,5 +1,10 @@
+import os
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import Optional
+
+# Get the absolute path to the backend directory
+BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ENV_FILE = os.path.join(BACKEND_DIR, ".env")
 
 class Settings(BaseSettings):
     # API Keys
@@ -18,6 +23,6 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = "AI Weather Agent"
     VERSION: str = "1.0.0"
     
-    model_config = SettingsConfigDict(env_file="backend/.env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")
 
 settings = Settings()

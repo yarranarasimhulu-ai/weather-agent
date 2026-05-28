@@ -13,47 +13,57 @@ async def get_current_weather(city: str, units: str = "metric") -> Dict[str, Any
             "appid": settings.WEATHER_API_KEY,
             "units": units
         }
-        response = await client.get(f"{BASE_URL}/weather", params=params)
-        if response.status_code != 200:
-            return {"error": f"Could not find weather for {city}"}
-        
-        data = response.json()
-        return {
-            "city": data["name"],
-            "temperature": data["main"]["temp"],
-            "feels_like": data["main"]["feels_like"],
-            "humidity": data["main"]["humidity"],
-            "description": data["weather"][0]["description"],
-            "wind_speed": data["wind"]["speed"],
-            "unit": "°C" if units == "metric" else "°F"
-        }
+        try:
+            response = await client.get(f"{BASE_URL}/weather", params=params)
+            if response.status_code == 401:
+                return {"error": "Invalid Weather API Key. Please check your .env file."}
+            elif response.status_code != 200:
+                return {"error": f"Could not find weather for {city}"}
+            
+            data = response.json()
+            return {
+                "city": data["name"],
+                "temperature": data["main"]["temp"],
+                "feels_like": data["main"]["feels_like"],
+                "humidity": data["main"]["humidity"],
+                "description": data["weather"][0]["description"],
+                "wind_speed": data["wind"]["speed"],
+                "unit": "°C" if units == "metric" else "°F"
+            }
+        except Exception as e:
+            return {"error": f"Weather service error: {str(e)}"}
 
 async def get_forecast(city: str, units: str = "metric") -> Dict[str, Any]:
-    """Get 5-day weather forecast for a specific city."""
+    """Get 5-day weather forecast for a city."""
     async with httpx.AsyncClient() as client:
         params = {
             "q": city,
             "appid": settings.WEATHER_API_KEY,
             "units": units
         }
-        response = await client.get(f"{BASE_URL}/forecast", params=params)
-        if response.status_code != 200:
-            return {"error": f"Could not find forecast for {city}"}
-        
-        data = response.json()
-        # Simplify the forecast for the LLM
-        forecasts = []
-        for item in data["list"][:8]: # Next 24 hours (3-hour intervals)
-            forecasts.append({
-                "time": item["dt_txt"],
-                "temp": item["main"]["temp"],
-                "description": item["weather"][0]["description"]
-            })
-        
-        return {
-            "city": data["city"]["name"],
-            "forecasts": forecasts
-        }
+        try:
+            response = await client.get(f"{BASE_URL}/forecast", params=params)
+            if response.status_code == 401:
+                return {"error": "Invalid Weather API Key. Please check your .env file."}
+            elif response.status_code != 200:
+                return {"error": f"Could not find forecast for {city}"}
+            
+            data = response.json()
+            # Simplify the forecast for the LLM
+            forecasts = []
+            for item in data["list"][:8]: # Next 24 hours (3-hour intervals)
+                forecasts.append({
+                    "time": item["dt_txt"],
+                    "temp": item["main"]["temp"],
+                    "description": item["weather"][0]["description"]
+                })
+            
+            return {
+                "city": data["city"]["name"],
+                "forecasts": forecasts
+            }
+        except Exception as e:
+            return {"error": f"Forecast service error: {str(e)}"}
 
 def get_clothing_recommendation(temp: float, description: str, unit: str = "°C") -> str:
     """Suggest clothes based on temperature and weather description."""
